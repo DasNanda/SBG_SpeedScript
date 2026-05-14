@@ -1,2 +1,2 @@
-# SBG_PackageTemplate
-Template Repo for future Packages
+# SBG_SpeedScript
+A Unity Utility to create scripts from templates
