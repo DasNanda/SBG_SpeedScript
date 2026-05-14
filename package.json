@@ -1,8 +1,8 @@
 {
-	"name": "com.starbannergames.MYPACKAGE",
+	"name": "com.starbannergames.speedscript",
 	"version": "1.0.0",
-	"displayName": "SBG MYPACKAGE",
-	"description": "MY DESCRIPTION",
+	"displayName": "SBG Speed Script",
+	"description": "A Unity Utility to create scripts from templates",
 	"unity": "6000.0",
 	"author": {
 		"name": "Star Banner Games",
