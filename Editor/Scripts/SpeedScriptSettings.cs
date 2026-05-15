@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+namespace SBG.SpeedScript
+{
+	public class SpeedScriptSettings : ScriptableObject
+	{
+        public const string SETTINGS_MENUPATH = "SBG/Settings/SpeedScript Settings";
+        public const string CREATE_MENUPATH = "Assets/Create/C# (Speed Script)";
+        public const int MENU_PRIORITY = -230; //Picked so it appears right before the default "C# Scripts" menu item.
+
+        private static List<string> currentMenuItems = new();
+
+        public ScriptTemplate[] Templates;
+		public string DefaultNamespace;
+		public string IgnoreFolder;
+		public bool UseFolderNames;
+		public bool LastFolderOnly;
+		public bool UsePlayerSettings;
+        public string DefaultMenu;
+
+        [InitializeOnLoadMethod]
+        private static void InitMenus()
+        {
+            EditorApplication.delayCall += VerifyCreateMenus;
+        }
+
+        [MenuItem(SETTINGS_MENUPATH)]
+		public static void OpenOrCreateSettings()
+		{
+			var settingsGUID = AssetDatabase.FindAssets($"t:{nameof(SpeedScriptSettings)}").FirstOrDefault();
+
+			SpeedScriptSettings settingsAsset;
+
+
+            if (!string.IsNullOrEmpty(settingsGUID))
+			{
+                settingsAsset = AssetDatabase.LoadAssetAtPath<SpeedScriptSettings>(AssetDatabase.GUIDToAssetPath(settingsGUID));
+			}
+			else
+			{
+				settingsAsset = ScriptableObject.CreateInstance<SpeedScriptSettings>();
+				AssetDatabase.CreateAsset(settingsAsset, "Assets/SpeedScript Settings.settings");
+			}
+
+            Selection.activeObject = settingsAsset;
+            EditorGUIUtility.PingObject(settingsAsset);
+        }
+
+        public static void RefreshMenus()
+        {
+            ClearMenus();
+            VerifyCreateMenus();
+        }
+
+        private static void ClearMenus()
+        {
+            if (currentMenuItems == null || currentMenuItems.Count == 0) return;
+
+            var assetGuid = AssetDatabase.FindAssets($"t:{nameof(SpeedScriptSettings)}").FirstOrDefault();
+
+            if (string.IsNullOrEmpty(assetGuid)) return;
+
+            var settings = AssetDatabase.LoadAssetAtPath<SpeedScriptSettings>(AssetDatabase.GUIDToAssetPath(assetGuid));
+
+            foreach (var menuPath in currentMenuItems)
+            {
+                if (MenuWrapper.MenuItemExists(menuPath)) MenuWrapper.RemoveMenuItem(menuPath);
+            }
+
+            currentMenuItems.Clear();
+        }
+
+        private static void VerifyCreateMenus()
+        {
+            if (currentMenuItems == null) currentMenuItems = new();
+            if (currentMenuItems.Count > 0) return;
+
+            var assetGuid = AssetDatabase.FindAssets($"t:{nameof(SpeedScriptSettings)}").FirstOrDefault();
+
+            if (string.IsNullOrEmpty(assetGuid)) return;
+
+            var settings = AssetDatabase.LoadAssetAtPath<SpeedScriptSettings>(AssetDatabase.GUIDToAssetPath(assetGuid));
+
+            for (int i = 0; i < settings.Templates.Length; i++)
+            {
+                var template = settings.Templates[i];
+
+                if (string.IsNullOrEmpty(template.DisplayName)) continue;
+
+                string menuPath = $"{CREATE_MENUPATH}/{template.DisplayName}";
+
+                if (MenuWrapper.MenuItemExists(menuPath)) continue;
+
+                int priority = MENU_PRIORITY + (i * 10);
+
+                MenuWrapper.AddMenuItem(menuPath, string.Empty, false, priority,
+                    () => ScriptBuilder.CreateScriptFromTemplate(template),
+                    () => true);
+
+                currentMenuItems.Add(menuPath);
+            }
+        }
+
+        internal static class MenuWrapper
+        {
+            public static void RemoveMenuItem(string name)
+            {
+                Type t = typeof(Menu);
+                MethodInfo methodInfo = t.GetMethod("RemoveMenuItem", BindingFlags.NonPublic | BindingFlags.Static);
+                methodInfo.Invoke(null, new object[] { name });
+            }
+
+            public static bool MenuItemExists(string menuPath)
+            {
+                Type t = typeof(Menu);
+                MethodInfo methodInfo = t.GetMethod("MenuItemExists", BindingFlags.NonPublic | BindingFlags.Static);
+                return (bool)methodInfo.Invoke(null, new object[] { menuPath });
+            }
+
+            public static void AddMenuItem(string name, string shortcut, bool @checked, int priority,
+                Action execute, Func<bool> validate)
+            {
+                Type t = typeof(Menu);
+                MethodInfo methodInfo = t.GetMethod("AddMenuItem", BindingFlags.NonPublic | BindingFlags.Static);
+                methodInfo.Invoke(null, new object[] { name, shortcut, @checked, priority, execute, validate });
+            }
+        }
+    }
+}
