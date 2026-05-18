@@ -81,6 +81,7 @@ namespace SBG.SpeedScript
             if (GUILayout.Button("Sort by Sort Order", GUILayout.Height(30)))
             {
                 settings.SortListBySortOrder();
+				SpeedScriptSettings.RefreshMenus();
             }
             if (GUILayout.Button("Refresh Context Menu Entries", GUILayout.Height(30)))
             {

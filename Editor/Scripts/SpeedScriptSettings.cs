@@ -75,20 +75,27 @@ namespace SBG.SpeedScript
 
             if (templatesAdded)
             {
+                Debug.Log("Default Script Templates added");
                 SortListBySortOrder();
                 EditorUtility.SetDirty(this);
+            }
+            else
+            {
+                Debug.Log("No Default Templates missing");
             }
         }
 
         public void SortListBySortOrder()
         {
             Templates.Sort((a, b) => a.SortOrder.CompareTo(b.SortOrder));
+            Debug.Log("Script Templates sorted!");
         }
 
         public static void RefreshMenus()
         {
             ClearMenus();
             VerifyCreateMenus();
+            Debug.Log("Refreshed Context Menu Entries");
         }
 
         private static void ClearMenus()
