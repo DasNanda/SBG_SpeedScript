@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DefaultTemplate_ScriptableObject
   m_EditorClassIdentifier: 
   DisplayName: Scriptable Object
-  SortOrder: -6
+  SortOrder: -60
   Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\t[CreateAssetMenu(fileName
     = \"New$SCRIPTNAME\", menuName = \"$DEFAULTMENU/$SCRIPTNAME\")]\r\n\tpublic class
     $SCRIPTNAME : ScriptableObject\r\n\t{\r\n\t\t\r\n\t}\r\n}"

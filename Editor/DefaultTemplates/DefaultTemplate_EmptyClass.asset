@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: DefaultTemplate_EmptyClass
   m_EditorClassIdentifier: 
   DisplayName: Empty Class
-  SortOrder: -5
+  SortOrder: -50
   Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic class $SCRIPTNAME\r\n\t{\r\n\t\t\r\n\t}\r\n}"

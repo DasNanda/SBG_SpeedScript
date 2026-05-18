@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DefaultTemplate_MonoBehaviour
   m_EditorClassIdentifier: 
   DisplayName: Mono Behaviour
-  SortOrder: -7
+  SortOrder: -70
   Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic class $SCRIPTNAME
     : MonoBehaviour\r\n\t{\r\n\t\tvoid Start()\r\n\t\t{\r\n\t\r\n\t\t}\r\n\t\r\n\t\tvoid
     Update()\r\n\t\t{\r\n\t\r\n\t\t}\r\n\t}\r\n}"

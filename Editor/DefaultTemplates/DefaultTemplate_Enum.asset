@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: DefaultTemplate_Enum
   m_EditorClassIdentifier: 
   DisplayName: Enum
-  SortOrder: -2
+  SortOrder: -20
   Code: "namespace $NAMESPACE\r\n{\r\n\tpublic enum $SCRIPTNAME\r\n\t{\r\n\t\tDefault,\r\n\t}\r\n}"

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: DefaultTemplate_CustomInspector
   m_EditorClassIdentifier: 
   DisplayName: Editor/Custom Inspector
-  SortOrder: -1
-  Code: "using UnityEngine;\r\nusing UnityEditor;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\t[CustomEditor(typeof($SCRIPTNAME-\"EDITOR\"|\"INSPECTOR\"))]\r\n\tpublic
+  SortOrder: -10
+  Code: "using UnityEngine;\r\nusing UnityEditor;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\t[CustomEditor(typeof($SCRIPTNAME-\"Editor\"|\"Inspector\"))]\r\n\tpublic
     class $SCRIPTNAME : UnityEditor.Editor\r\n\t{\r\n\t\tpublic override void OnInspectorGUI()\r\n\t\t{\r\n\t\t\tbase.OnInspectorGUI();\r\n\t\t}\r\n\t}\r\n}"

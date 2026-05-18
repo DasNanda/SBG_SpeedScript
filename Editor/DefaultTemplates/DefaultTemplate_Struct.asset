@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: DefaultTemplate_Struct
   m_EditorClassIdentifier: 
   DisplayName: Struct
-  SortOrder: -3
+  SortOrder: -30
   Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic struct $SCRIPTNAME\r\n\t{\r\r\n\t\t\r\n\t}\r\n}"

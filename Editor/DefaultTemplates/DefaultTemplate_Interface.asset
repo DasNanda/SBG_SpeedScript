@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: DefaultTemplate_Interface
   m_EditorClassIdentifier: 
   DisplayName: Interface
-  SortOrder: -4
+  SortOrder: -40
   Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic interface
     $SCRIPTNAME\r\n\t{\n\t\t\r\n\t}\r\n}"

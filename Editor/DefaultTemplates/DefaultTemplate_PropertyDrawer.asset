@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b3216799e96e0b4a9b51c8c10efaaee, type: 3}
+  m_Name: DefaultTemplate_PropertyDrawer
+  m_EditorClassIdentifier: 
+  DisplayName: Editor/PropertyDrawer
+  SortOrder: -5
+  Code: "using UnityEngine;\r\nusing UnityEditor;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\t[CustomPropertyDrawer(typeof($SCRIPTNAME-\"PropertyDrawer\"|\"Drawer\"))]\r\n\tpublic
+    class $SCRIPTNAME : PropertyDrawer\n\t{\r\n\t\tpublic override void OnGUI(Rect
+    position, SerializedProperty property, GUIContent label)\r\n        {\r\n           
+    EditorGUI.BeginProperty(position, label, property);\r\n\r\n            // Property
+    Content\r\n\r\n\t\t\tEditorGUI.EndProperty();\r\n\t\t}\r\n\t}\r\n}"

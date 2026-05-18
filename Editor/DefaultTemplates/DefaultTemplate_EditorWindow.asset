@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DefaultTemplate_EditorWindow
   m_EditorClassIdentifier: 
   DisplayName: Editor/Editor Window
-  SortOrder: -1
+  SortOrder: -7
   Code: "using UnityEditor;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic class $SCRIPTNAME
     : EditorWindow\r\n\t{\r\n\t\t[MenuItem(\"Window/$DEFAULTMENU/$SCRIPTNAME\")]\r\n\t\tpublic
     static void ShowWindow()\r\n\t\t{\r\n\t\t\tGetWindow<$SCRIPTNAME>(\"$SCRIPTNAME\");\r\n\t\t}\r\n\r\n\t\tprivate
