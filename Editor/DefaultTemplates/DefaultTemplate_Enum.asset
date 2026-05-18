@@ -10,9 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b3216799e96e0b4a9b51c8c10efaaee, type: 3}
-  m_Name: DefaultTemplate_EmptyClass
+  m_Name: DefaultTemplate_Enum
   m_EditorClassIdentifier: 
-  DisplayName: Empty Class
-  NewFileName: NewEmptyClass
-  Code: "using System.Collections;\r\nusing System.Collections.Generic;\r\nusing
-    UnityEngine;\r\n\r\nnamespace #NAMESPACE#\r\n{\r\n\tpublic class #SCRIPTNAME#\r\n\t{\r\n\t\t\r\n\t}\r\n}"
+  DisplayName: Enum
+  SortOrder: -2
+  Code: "namespace $NAMESPACE\r\n{\r\n\tpublic enum $SCRIPTNAME\r\n\t{\r\n\t\tDefault,\r\n\t}\r\n}"

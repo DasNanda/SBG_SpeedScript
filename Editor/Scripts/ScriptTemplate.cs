@@ -6,6 +6,7 @@ namespace SBG.SpeedScript
     public class ScriptTemplate : ScriptableObject
     {
         public string DisplayName;
+        public int SortOrder = 0;
         [TextArea(5, 100)]
         public string Code;
     }

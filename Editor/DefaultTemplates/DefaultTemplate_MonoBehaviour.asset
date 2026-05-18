@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b3216799e96e0b4a9b51c8c10efaaee, type: 3}
-  m_Name: DefaultTemplate_Interface
+  m_Name: DefaultTemplate_MonoBehaviour
   m_EditorClassIdentifier: 
-  DisplayName: Interface
-  NewFileName: NewInterface
-  Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic interface
-    $SCRIPTNAME\r\n\t{\n\t\t\r\n\t}\r\n}"
+  DisplayName: Mono Behaviour
+  SortOrder: -7
+  Code: "using UnityEngine;\r\n\r\nnamespace $NAMESPACE\r\n{\r\n\tpublic class $SCRIPTNAME
+    : MonoBehaviour\r\n\t{\r\n\t\tvoid Start()\r\n\t\t{\r\n\t\r\n\t\t}\r\n\t\r\n\t\tvoid
+    Update()\r\n\t\t{\r\n\t\r\n\t\t}\r\n\t}\r\n}"

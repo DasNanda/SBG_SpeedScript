@@ -1,11 +1,8 @@
-using Mono.Cecil.Cil;
-using NUnit.Framework;
-using System.CodeDom;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.Hardware;
+using UnityEditorInternal;
 using UnityEngine;
 
 namespace SBG.SpeedScript
@@ -26,9 +23,8 @@ namespace SBG.SpeedScript
         {
             if (!path.EndsWith(".cs.meta")) return;
 
-            string scriptPath = AssetDatabase.GetAssetPathFromTextMetaFilePath(path);
-            ResolveKeywords(scriptPath);
-            //AssetDatabase.Refresh();
+            string scriptAssetPath = AssetDatabase.GetAssetPathFromTextMetaFilePath(path);
+            ResolveKeywords(scriptAssetPath);
         }
 
         private static void ResolveKeywords(string path)
@@ -40,9 +36,20 @@ namespace SBG.SpeedScript
 
             if (string.IsNullOrEmpty(code)) return;
 
-            code = ResolveKeyword(code, "$NAMESPACE", "SBG.Test");
+            string nameSpace = "DefaultNamespace";
+            string defaultMenu = "DefaultMenu";
+
+            string settingsGUID = AssetDatabase.FindAssets($"t:{nameof(SpeedScriptSettings)}").FirstOrDefault();
+            if (!string.IsNullOrEmpty(settingsGUID))
+            {
+                var settings = AssetDatabase.LoadAssetAtPath<SpeedScriptSettings>(AssetDatabase.GUIDToAssetPath(settingsGUID));
+                defaultMenu = settings.DefaultContextMenu;                
+                nameSpace = GetNamespace(path, settings);
+            }
+
+            code = ResolveKeyword(code, "$NAMESPACE", nameSpace);
             code = ResolveKeyword(code, "$SCRIPTNAME", filename);
-            code = ResolveKeyword(code, "$DEFAULTMENU", "SBG");
+            code = ResolveKeyword(code, "$DEFAULTMENU", defaultMenu);
 
             File.WriteAllText(path, code);
 
@@ -109,117 +116,82 @@ namespace SBG.SpeedScript
             return result;
         }
 
-        //#region LOAD DATA
+        private static string GetNamespace(string scriptPath, SpeedScriptSettings settings)
+        {
+            string result = string.Empty;
+            string scriptRootFolder = settings.ScriptRootFolder;
 
-        //public static SpeedScriptSettings LoadConfig()
-        //{
-        //    SpeedScriptSettings config = new SpeedScriptSettings();
-        //    string path = SettingsConstants.ConfigPath;
+            switch (settings.BaseNamespace)
+            {
+                case SpeedScriptSettings.BaseNamespaceMode.PlayerSettings:
+                    result += $"{Application.companyName}.{Application.productName}";
+                    break;
+                case SpeedScriptSettings.BaseNamespaceMode.FromAssemblyDefinition:
+                    result += GetClosestAssemblyDefinitionName(scriptPath, out scriptRootFolder);
+                    break;
+                case SpeedScriptSettings.BaseNamespaceMode.Custom:
+                    result += settings.CustomBaseNamespace;
+                    break;
+                default:
+                    break;
+            }
 
-        //    if (File.Exists(path))
-        //    {
-        //        string content = File.ReadAllText(path);
+            if (settings.UseFolderNames)
+            {
+                result += GetFolderNamespace(scriptPath, scriptRootFolder);
+            }
 
-        //        config = JsonUtility.FromJson<SpeedScriptSettings>(content);
+            // Remove any whitespaces
+            result = result.Replace(" ", string.Empty);
 
-        //        if (config.UsePlayerSettings)
-        //        {
-        //            config.DefaultNamespace = $"{PlayerSettings.companyName}.{PlayerSettings.productName}";
-        //            config.DefaultNamespace = config.DefaultNamespace.Replace(" ", string.Empty);
-        //        }
-        //    }
+            return result;
+        }
 
-        //    return config;
-        //}
+        private static string GetClosestAssemblyDefinitionName(string assetFilePath, out string asmdefFolderPath)
+        {
+            List<string> splitPath = assetFilePath.Split('/', '\\').ToList();
+            AssemblyDefinitionAsset asmdef = null;
+            string guid;
+            asmdefFolderPath = null;
 
-        //public static void SaveConfig(SpeedScriptSettings config)
-        //{
-        //    string path = SettingsConstants.ConfigPath;
+            do
+            {
+                splitPath.RemoveAt(splitPath.Count - 1);
+                assetFilePath = Path.Combine(splitPath.ToArray()).Replace('\\', '/');
+                guid = AssetDatabase.FindAssets($"t:{nameof(AssemblyDefinitionAsset)}",
+                                     new[] { assetFilePath }).FirstOrDefault();
 
-        //    string jsonContent = JsonUtility.ToJson(config, true);
+                if (string.IsNullOrEmpty(guid)) continue;
 
-        //    try
-        //    {
-        //        File.WriteAllText(path, jsonContent);
-        //    }
-        //    catch
-        //    {
-        //        ScriptBuilder.LogError("Could not apply changes!");
-        //    }
-        //}
+                asmdefFolderPath = assetFilePath;
+                asmdef = AssetDatabase.LoadAssetAtPath<AssemblyDefinitionAsset>(AssetDatabase.GUIDToAssetPath(guid));
+                break;
 
-        //private static string GetNamespace(string projectPath)
-        //{
-        //    string fullNamespace;
+            } while (splitPath.Count > 0);
 
-        //    if (_config.UseFolderNames)
-        //    {
-        //        string slashIgnore = $"/{_config.IgnoreFolder}/";
+            if (asmdef != null) return asmdef.name;
+            return "DefaultNamespace";
+        }
 
-        //        //Limit namespace Hierarchy to any folder after "Scripts"
-        //        int ignoreIndex = projectPath.IndexOf(slashIgnore);
-        //        if (ignoreIndex > -1)
-        //        {
-        //            fullNamespace = projectPath.Substring(ignoreIndex + slashIgnore.Length);
-        //        }
-        //        else
-        //        {
-        //            string assetString = "Assets/";
-        //            ignoreIndex = projectPath.IndexOf(assetString);
-        //            fullNamespace = projectPath.Substring(ignoreIndex + assetString.Length);
-        //        }
+        private static string GetFolderNamespace(string assetPath, string scriptRootFolder)
+        {
+            assetPath = assetPath.Split(scriptRootFolder, System.StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
 
-        //        //Remove Filename to only get directory path
-        //        if (fullNamespace.Contains("/"))
-        //        {
-        //            fullNamespace = fullNamespace.Remove(fullNamespace.LastIndexOf('/'));
-        //            //Replace Slashes with dots for Namespace Syntax
-        //            fullNamespace = fullNamespace.Replace('/', '.');
-        //            //Add Default Namespace to start of Folder Namespace
-        //            fullNamespace = $"{_config.DefaultNamespace}.{fullNamespace}";
-        //        }
-        //        else
-        //        {
-        //            fullNamespace = _config.DefaultNamespace;
-        //        }
+            List<string> splitPath = assetPath.Split('/', '\\', options:System.StringSplitOptions.RemoveEmptyEntries).ToList();
+            splitPath.RemoveAt(splitPath.Count - 1); // Remove Filename
 
-        //        if (string.IsNullOrEmpty(fullNamespace))
-        //        {
-        //            fullNamespace = _config.DefaultNamespace;
-        //        }
-        //    }
-        //    else
-        //    {
-        //        fullNamespace = _config.DefaultNamespace;
-        //    }
+            string result = string.Empty;
 
-        //    fullNamespace = fullNamespace.Replace(" ", string.Empty);
+            do
+            {
+                string next = splitPath[^1];
+                splitPath.RemoveAt(splitPath.Count - 1); // Remove Filename
 
-        //    return fullNamespace;
-        //}
+                result = result.Insert(0, $".{next}");
 
-        //private static string GetFilenameNoEditor(string projectPath)
-        //{
-        //    string fileName = SettingsConstants.GetFolderNameFromPath(projectPath);
+            } while (splitPath.Count > 0);
 
-        //    int cutOffIndex = fileName.LastIndexOf("Editor.cs");
-        //    if (cutOffIndex > -1)
-        //    {
-        //        return fileName.Remove(cutOffIndex);
-        //    }
-
-        //    cutOffIndex = fileName.LastIndexOf("Inspector.cs");
-        //    if (cutOffIndex > -1)
-        //    {
-        //        return fileName.Remove(cutOffIndex);
-        //    }
-
-        //    cutOffIndex = fileName.LastIndexOf(".cs");
-        //    fileName = "YourClass";
-
-        //    return fileName;
-        //}
-
-        //#endregion
+            return result;
+        }
     }
 }

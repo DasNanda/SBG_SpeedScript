@@ -9,19 +9,22 @@ namespace SBG.SpeedScript
 {
 	public class SpeedScriptSettings : ScriptableObject
 	{
+        public enum BaseNamespaceMode { PlayerSettings, FromAssemblyDefinition, Custom }
+
         public const string SETTINGS_MENUPATH = "SBG/Settings/SpeedScript Settings";
         public const string CREATE_MENUPATH = "Assets/Create/C# (Speed Script)";
         public const int MENU_PRIORITY = -230; //Picked so it appears right before the default "C# Scripts" menu item.
 
         private static List<string> currentMenuItems = new();
 
-        public ScriptTemplate[] Templates;
-		public string DefaultNamespace;
-		public string IgnoreFolder;
-		public bool UseFolderNames;
-		public bool LastFolderOnly;
-		public bool UsePlayerSettings;
-        public string DefaultMenu;
+        public List<ScriptTemplate> Templates = new();
+        public string DefaultContextMenu = "MyProject";
+        public BaseNamespaceMode BaseNamespace = BaseNamespaceMode.PlayerSettings;
+        public string CustomBaseNamespace = "MyNamespace";
+        public bool UseFolderNames = true;
+        public string ScriptRootFolder = "Scripts";
+
+        public bool Initialized = false;
 
         [InitializeOnLoadMethod]
         private static void InitMenus()
@@ -44,11 +47,42 @@ namespace SBG.SpeedScript
 			else
 			{
 				settingsAsset = ScriptableObject.CreateInstance<SpeedScriptSettings>();
-				AssetDatabase.CreateAsset(settingsAsset, "Assets/SpeedScript Settings.settings");
+				AssetDatabase.CreateAsset(settingsAsset, "Assets/SpeedScript Settings.asset");
 			}
 
             Selection.activeObject = settingsAsset;
             EditorGUIUtility.PingObject(settingsAsset);
+        }
+
+        public void AddMissingDefaultTemplates()
+        {
+            if (Templates == null) Templates = new();
+
+            bool templatesAdded = false;
+
+            var templateGUIDS = AssetDatabase.FindAssets($"t:{nameof(ScriptTemplate)}");
+            foreach (var guid in templateGUIDS)
+            {
+                if (string.IsNullOrEmpty(guid)) continue;
+                string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+                if (!assetPath.Contains("Editor/DefaultTemplates")) continue;
+
+                var template = AssetDatabase.LoadAssetAtPath<ScriptTemplate>(assetPath);
+                if (Templates.Contains(template)) continue;
+                Templates.Insert(0, template);
+                templatesAdded = true;
+            }
+
+            if (templatesAdded)
+            {
+                SortListBySortOrder();
+                EditorUtility.SetDirty(this);
+            }
+        }
+
+        public void SortListBySortOrder()
+        {
+            Templates.Sort((a, b) => a.SortOrder.CompareTo(b.SortOrder));
         }
 
         public static void RefreshMenus()
@@ -86,7 +120,7 @@ namespace SBG.SpeedScript
 
             var settings = AssetDatabase.LoadAssetAtPath<SpeedScriptSettings>(AssetDatabase.GUIDToAssetPath(assetGuid));
 
-            for (int i = 0; i < settings.Templates.Length; i++)
+            for (int i = 0; i < settings.Templates.Count; i++)
             {
                 var template = settings.Templates[i];
 
