@@ -182,14 +182,14 @@ namespace SBG.SpeedScript
 
             string result = string.Empty;
 
-            do
+            while (splitPath.Count > 0)
             {
                 string next = splitPath[^1];
                 splitPath.RemoveAt(splitPath.Count - 1); // Remove Filename
 
                 result = result.Insert(0, $".{next}");
 
-            } while (splitPath.Count > 0);
+            }
 
             return result;
         }

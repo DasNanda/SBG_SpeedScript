@@ -1,6 +1,6 @@
 {
 	"name": "com.starbannergames.speedscript",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"displayName": "SBG Speed Script",
 	"description": "A Unity Utility to create scripts from templates",
 	"unity": "6000.0",
